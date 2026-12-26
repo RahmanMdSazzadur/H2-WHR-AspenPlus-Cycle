@@ -46,7 +46,7 @@ The corrected published PDF is [H2_WHR_Full_Report_All_Color.pdf](../H2_WHR_Full
 
 ## 5. Aspen Plus independent rerun
 
-The original native model files are **not currently included**; see [models/README.md](../models/README.md). With Aspen Plus V14 and the authentic APW files, a reviewer can check the model configuration, stream states, block duties and convergence, then reproduce the S-1 sensitivity matrix using the documented inputs. The supplied table and screenshots establish the reported run evidence only.
+The original native models are available in [models/](../models/README.md): [H2WHR.apw](../models/H2WHR.apw) (reference) and [H2SENS.apw](../models/H2SENS.apw) (sensitivity). Download or clone the files, open copies using a licensed installation of Aspen Plus V14, verify the property method, streams, block specifications and convergence, then rerun the reference case and sensitivity object S-1. Compare the output against the archived 31-run CSV, accounting for reporting precision and the separate reference run. Preserve the originals and save any modified case under a new filename. The repository provides the original run evidence and calculation checks; an independent Aspen rerun is still required for independent simulation validation. The dated PDF and matching LaTeX source reflect the report state before the native models were uploaded.
 
 ## 6. Scope and validation
 

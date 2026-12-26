@@ -17,7 +17,7 @@
 - **Data dictionary:** [data/README.md](data/README.md)
 - **Reproduction and Aspen setup guide:** [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md)
 - **Original Aspen screenshots:** [screenshots/README.md](screenshots/README.md)
-- **Native Aspen model availability:** [models/README.md](models/README.md)
+- **Original native Aspen models:** [Reference cycle](models/H2WHR.apw) · [Sensitivity case](models/H2SENS.apw) · [Model notes](models/README.md)
 - **Editable LaTeX source:** [H2_WHR_Full_Report.tex](H2_WHR_Full_Report.tex)
 
 ---
@@ -173,7 +173,7 @@ For the Aspen reconstruction settings, complete input grid, output definitions a
 - Hydrogen is a working fluid, not a fuel. No combustion or hydrogen consumption is modeled.
 - The reported shaft power excludes auxiliary and electrical conversion losses.
 - The idealized conductance and pressure-loss settings are independent; actual exchanger geometry requires coupled thermal/hydraulic validation.
-- Native `H2WHR.apw` and `H2SENS.apw` are not in the repository package. They remain in the LUT virtual desktop and are required for an independent Aspen rerun.
+- The original native `H2WHR.apw` and `H2SENS.apw` were exported from LUT's virtual desktop and uploaded to `models/` on December 26, 2026. They enable an independent rerun with Aspen Plus V14; no independent rerun or experimental validation has been claimed. The dated PDF and matching LaTeX source document the original report state, prior to model upload.
 
 ## Repository Structure
 
@@ -191,7 +191,7 @@ H2-WHR-AspenPlus-Cycle/
 │   └── h2_whr_sensitivity_full.csv
 ├── figures/                 # Color plots, clean PFD, vector assets and TikZ source
 ├── screenshots/             # Eight original Aspen screenshots and annotated index
-├── models/README.md         # Native model access status
+├── models/                 # Original H2WHR.apw, H2SENS.apw and model notes
 ├── reproduce_plots.py       # Regenerate result plots
 ├── validate_data.py         # Arithmetic and grid checks
 ├── requirements.txt
