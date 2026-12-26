@@ -2,7 +2,8 @@
 
 **Author:** Md Sazzadur Rahman  
 **Institution:** LUT University — Energy Technology  
-**Date:** December 23, 2026  
+**Study date:** December 23, 2026  
+**Documentation revision:** December 26, 2026  
 **Simulation Software:** Aspen Plus V14 (`PR-BM` property method, Sensitivity `S-1`)
 
 ---
@@ -11,7 +12,13 @@
 
 - **Full Technical Report (19 pages, PDF):** [H2_WHR_Full_Report_All_Color.pdf](./H2_WHR_Full_Report_All_Color.pdf)
 - **Full Technical Documentation (Markdown):** [docs/TECHNICAL_REPORT.md](./docs/TECHNICAL_REPORT.md)
-- **Complete 31-Run Sensitivity Dataset (CSV):** [data/h2_whr_sensitivity.csv](./data/h2_whr_sensitivity.csv)
+- **Full-precision 31-run dataset:** [data/h2_whr_sensitivity_full.csv](data/h2_whr_sensitivity_full.csv)
+- **Original compact dataset:** [data/h2_whr_sensitivity.csv](data/h2_whr_sensitivity.csv)
+- **Data dictionary:** [data/README.md](data/README.md)
+- **Reproduction and Aspen setup guide:** [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md)
+- **Original Aspen screenshots:** [screenshots/README.md](screenshots/README.md)
+- **Native Aspen model availability:** [models/README.md](models/README.md)
+- **Editable LaTeX source:** [H2_WHR_Full_Report.tex](H2_WHR_Full_Report.tex)
 
 ---
 
@@ -28,6 +35,11 @@ Using **Aspen Plus V14** (`PR-BM`), a two-variable sensitivity grid (`S-1`, 6 co
 ---
 
 ## Process Flow Diagram
+
+![Standalone process flow diagram of the recuperated hydrogen cycle](figures/figure_01_process_flow_diagram.png)
+
+The following interactive Mermaid diagram shows the same cycle topology. The original software capture is included below.
+
 
 ```mermaid
 flowchart LR
@@ -48,6 +60,12 @@ flowchart LR
 ```
 
 ---
+
+## Aspen Plus V14 flowsheet and simulation evidence
+
+![Original Aspen Plus V14 flowsheet screenshot](screenshots/01_aspen_flowsheet.jpg)
+
+The [screenshot index](screenshots/README.md) contains the convergence-status capture and all six overlapping sensitivity-table captures. These are original software evidence, not recreated user-interface images.
 
 ## Base Operating Conditions
 
@@ -70,6 +88,9 @@ flowchart LR
 
 ## Net Thermal Efficiency (`η_net`, %)
 
+![Efficiency against pressure loss for six conductance levels](figures/01_efficiency_tradeoff.png)
+
+
 | `UA` (W/K) | `Δp_c = 0.00 bar` | `0.25 bar` | `0.50 bar` | `0.75 bar` | `1.00 bar` |
 |---:|---:|---:|---:|---:|---:|
 | **45.55** | 21.34 | 15.84 | 9.08 | 0.58 | −10.50 |
@@ -82,6 +103,9 @@ flowchart LR
 ---
 
 ## Shaft Power & Back-Work Ratio (`Ẇ_C = 0.682957 kW`)
+
+![Net shaft power against pressure loss](figures/02_net_power_vs_pressure_loss.png)
+
 
 | `Δp_c` (bar) | `p_2` (bar) | `Ẇ_T` (kW) | `Ẇ_net` (kW) | `BWR` |
 |---:|---:|---:|---:|---:|
@@ -98,6 +122,9 @@ $$\Delta p_{c,0} \simeq 0.75 + \frac{0.00607722}{0.00607722 + 0.101146}(1 - 0.75
 ---
 
 ## Reference vs. Best Tested Grid Point
+
+![Comparison of reference and best tested thermal efficiencies](figures/03_reference_vs_best_case.png)
+
 
 | Quantity | Reference (Row 31) | Best Tested (Row 30) |
 |---|---:|---:|
@@ -126,16 +153,49 @@ $$\Delta p_{c,0} \simeq 0.75 + \frac{0.00607722}{0.00607722 + 0.101146}(1 - 0.75
 
 ---
 
+## Reproduce the results
+
+After cloning or downloading this repository, run from its root:
+
+```bash
+python -m pip install -r requirements.txt
+python validate_data.py
+python reproduce_plots.py
+```
+
+The first script verifies the 31 data records, 30 unique grid cases, thermodynamic calculations, reference comparison and interpolated break-even point. The second regenerates plots into `generated/`. Neither script requires Aspen Plus; they check and visualize the archived results, rather than independently simulating the cycle.
+
+For the Aspen reconstruction settings, complete input grid, output definitions and LaTeX compilation, see [Reproducibility](docs/REPRODUCIBILITY.md).
+
+## Scope and limitations
+
+- The findings are model results, not experimental or plant validation.
+- Hydrogen is a working fluid, not a fuel. No combustion or hydrogen consumption is modeled.
+- The reported shaft power excludes auxiliary and electrical conversion losses.
+- The idealized conductance and pressure-loss settings are independent; actual exchanger geometry requires coupled thermal/hydraulic validation.
+- Native `H2WHR.apw` and `H2SENS.apw` are not in the repository package. They remain in the LUT virtual desktop and are required for an independent Aspen rerun.
+
 ## Repository Structure
 
 ```text
 H2-WHR-AspenPlus-Cycle/
-├── README.md                          # Overview, PFD, key tables & links
-├── H2_WHR_Full_Report_All_Color.pdf   # Full 19-page LUT University technical report (incl. Aspen screenshots)
+├── README.md
+├── H2_WHR_Full_Report_All_Color.pdf
+├── H2_WHR_Full_Report.tex
 ├── docs/
-│   └── TECHNICAL_REPORT.md            # Complete Markdown technical documentation (Sections 1–7 + Appendix A)
-└── data/
-    └── h2_whr_sensitivity.csv         # Complete 31-row Aspen Plus S-1 sensitivity dataset
+│   ├── TECHNICAL_REPORT.md
+│   └── REPRODUCIBILITY.md
+├── data/
+│   ├── README.md
+│   ├── h2_whr_sensitivity.csv
+│   └── h2_whr_sensitivity_full.csv
+├── figures/                 # Color plots, clean PFD, vector assets and TikZ source
+├── screenshots/             # Eight original Aspen screenshots and annotated index
+├── models/README.md         # Native model access status
+├── reproduce_plots.py       # Regenerate result plots
+├── validate_data.py         # Arithmetic and grid checks
+├── requirements.txt
+└── .gitignore
 ```
 
 ---

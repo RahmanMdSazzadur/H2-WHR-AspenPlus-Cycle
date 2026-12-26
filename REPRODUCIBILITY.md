@@ -1,0 +1,53 @@
+# Reproduction and verification
+
+## 1. Get the project
+
+```bash
+git clone https://github.com/RahmanMdSazzadur/H2-WHR-AspenPlus-Cycle.git
+cd H2-WHR-AspenPlus-Cycle
+```
+
+## 2. Verify the numerical table
+
+Run the standard-library Python check (Python 3):
+
+```bash
+python validate_data.py
+```
+
+It verifies consecutive case numbering, 30 unique sensitivity settings plus the separate reference, OK status, and arithmetic consistency of conductance, pressure loss, shaft power, heater conversion, efficiency and back-work ratio. It prints residuals and the interpolated break-even point. These are arithmetic checks using reported Aspen results, not independent thermodynamic model validation.
+
+## 3. Reproduce the figures
+
+```bash
+python -m pip install -r requirements.txt
+python reproduce_plots.py
+```
+
+The script generates PNG and vector PDF charts in `generated/` from the full dataset. The committed figures in [figures/](../figures/) are ready to view. They are data-derived plots rather than native Aspen plot screenshots. The separate [screenshots/](../screenshots/) directory contains the original Aspen visual evidence.
+
+## 4. Build the LaTeX report
+
+Install a normal TeX Live distribution (or use Overleaf). The source is in the repository root and expects the committed `figures/` and `screenshots/` folders.
+
+```bash
+pdflatex H2_WHR_Full_Report.tex
+pdflatex H2_WHR_Full_Report.tex
+```
+
+Figure 1 is a clean standalone vector TikZ diagram; its source and compiled PDF are in `figures/`. To rebuild just that diagram:
+
+```bash
+cd figures
+pdflatex figure_01_process_flow_diagram.tex
+```
+
+The corrected published PDF is [H2_WHR_Full_Report_All_Color.pdf](../H2_WHR_Full_Report_All_Color.pdf), including the explicit multiplication in Equation (1) and the clean vector process diagram.
+
+## 5. Aspen Plus independent rerun
+
+The original native model files are **not currently included**; see [models/README.md](../models/README.md). With Aspen Plus V14 and the authentic APW files, a reviewer can check the model configuration, stream states, block duties and convergence, then reproduce the S-1 sensitivity matrix using the documented inputs. The supplied table and screenshots establish the reported run evidence only.
+
+## 6. Scope and validation
+
+The model is a stationary gas-phase recuperated cycle with pure gaseous H₂ as the working fluid, not a fuel. Boundary temperatures and flow are fixed; the ideal zero-pressure-loss comparison is not a manufacturable heat exchanger design. A real heat source, cooling medium, equipment geometry, auxiliary demand, experimental measurements and independent model verification remain future work.

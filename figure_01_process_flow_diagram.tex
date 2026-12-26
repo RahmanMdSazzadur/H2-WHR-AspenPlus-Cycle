@@ -1,0 +1,19 @@
+\documentclass[12pt,border=2pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\pdfmapfile{+cm.map}
+\begin{document}
+\begin{tikzpicture}[x=0.93cm,y=0.82cm, every node/.style={font=\small},
+block/.style={draw=black,fill=white,minimum width=3.0cm,minimum height=1.0cm,align=center},
+flow/.style={-{Stealth[length=2.3mm]},thick,black}]
+\node[block] (c) at (0,0) {\textbf{COMP}\\[-1pt]\scriptsize 2 to 4 bar};
+\node[block] (r) at (5,0) {\textbf{RECUP}\\[-1pt]\scriptsize Cold side};
+\node[block] (h) at (10,0) {\textbf{HEAT}\\[-1pt]\scriptsize 500 $^\circ$C outlet};
+\node[block] (t) at (10,-2.2) {\textbf{TURB}\\[-1pt]\scriptsize 2 bar discharge};
+\node[block] (rh) at (5,-2.2) {\textbf{RECUP}\\[-1pt]\scriptsize Hot side};
+\node[block] (k) at (0,-2.2) {\textbf{COOL}\\[-1pt]\scriptsize 35 $^\circ$C outlet};
+\draw[flow] (c)--(r); \draw[flow] (r)--(h); \draw[flow] (h)--(t);
+\draw[flow] (t)--(rh); \draw[flow] (rh)--(k); \draw[flow] (k)--(c);
+\draw[black,dashed,thick] (rh)--(r) node[midway,right,font=\scriptsize]{internal heat transfer};
+\end{tikzpicture}
+\end{document}

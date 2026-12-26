@@ -1,0 +1,409 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2.3cm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,fancyhdr,float}
+\pdfmapfile{+cm.map}
+\usepackage[hidelinks,bookmarksnumbered=true,hypertexnames=false]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{Hydrogen Waste Heat Recovery}
+\fancyhead[R]{Aspen Plus V14}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\textfloatsep}{9pt}
+\setlength{\intextsep}{8pt}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+\newcommand{\degC}{\,^{\circ}\mathrm{C}}
+\newcommand{\kW}{\,\mathrm{kW}}
+\newcommand{\shot}[3]{\begin{figure}[H]\centering\includegraphics[width=.96\linewidth]{screenshots/#1}\caption{#2}\label{#3}\end{figure}}
+\newcommand{\figfile}[4]{\begin{figure}[H]\centering\includegraphics[width=#4\linewidth]{figures/#1}\caption{#2}\label{#3}\end{figure}}
+\begin{document}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{titlepage}
+\centering
+\vspace*{1.3cm}
+{\LARGE\bfseries LUT University\par}
+\vspace{1.5cm}
+{\Large Energy Technology\par}
+\vspace{2cm}
+{\Huge\bfseries Technical Project Report\par}
+\vspace{0.6cm}
+{\LARGE Stationary Hydrogen Waste Heat Recovery\\[3pt]
+Thermodynamic Cycle Modelling and\\Recuperator Trade-off Analysis\par}
+\vspace{1.1cm}
+{\large Aspen Plus V14 sensitivity study\par}
+\vfill
+\begin{tabular}{@{}ll}
+Author: & Md Sazzadur Rahman\\
+Working fluid: & Hydrogen (H$_2$)\\
+Simulation software: & Aspen Plus V14\\
+Date: & December 23, 2026
+\end{tabular}
+\vspace{1.0cm}
+\end{titlepage}
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+The study evaluates a stationary recuperated hydrogen power cycle for converting externally supplied waste heat into shaft work. Hydrogen circulates in a gas-phase closed loop and is not burned. The cycle consists of a compressor, countercurrent recuperator, external heater, turbine and ambient cooler. A steady-state model in Aspen Plus V14 uses the Peng--Robinson Boston--Mathias (PR-BM) property method, a circulating flow of 1 kmol/h, a compressor discharge pressure of 4 bar, a turbine discharge pressure of 2 bar and heater and cooler outlet temperatures of 500 and 35 $^\circ$C, respectively.
+
+The influence of recuperator conductance and pressure loss is investigated through a two-variable sensitivity grid. The area is fixed at 0.05359 m$^2$, and the overall heat transfer coefficient is varied between 850 and 1700 W/(m$^2$ K), giving conductances from 45.55 to 91.10 W/K. Cold-side pressure loss is varied from 0 to 1 bar. All 30 grid cases and the separately reported reference case returned an OK status.
+
+At zero pressure loss, increasing conductance from 45.55 to 91.10 W/K reduces external heater duty from 1.2800 to 1.1308 kW while maintaining net shaft output at 0.2731 kW. Net thermal efficiency increases from 21.34\% to 24.15\%, a gain of 2.81 percentage points. At 1 bar of pressure loss, net shaft output becomes negative, regardless of conductance. The zero-power crossing is estimated at approximately 0.76 bar by interpolation. The results show why thermal enhancement alone is insufficient to evaluate a practical recuperator.
+
+The study provides a numerical screening framework and documented simulation evidence, not an experimentally validated heat exchanger or industrial installation. The original software screenshots, dataset, energy-balance calculations and plotted sensitivity results are provided to support technical review.
+
+\medskip
+\textbf{Keywords:} hydrogen working fluid, waste heat recovery, recuperated Brayton-type cycle, Aspen Plus, heat exchanger conductance, pressure loss, net shaft power.
+\medskip
+
+\section*{Nomenclature}
+\addcontentsline{toc}{section}{Nomenclature}
+\begin{tabular}{@{}p{.17\linewidth}p{.56\linewidth}l@{}}
+\toprule Symbol & Description & Unit\\\midrule
+$A$ & Recuperator heat transfer area & m$^2$\\
+$U$ & Overall heat transfer coefficient & W/(m$^2$ K)\\
+$UA$ & Thermal conductance & W/K\\
+$\Delta p_c$ & Cold-side pressure loss & bar\\
+$\dot Q_H$, $\dot Q_C$ & External heat input and rejection (magnitudes) & kW\\
+$\dot W_T$, $\dot W_C$ & Turbine output and compressor demand & kW\\
+$\dot W_{net}$ & Net shaft power & kW\\
+$\eta_{net}$ & Net thermal efficiency & \%\\
+BWR & Back-work ratio & dimensionless\\
+\bottomrule
+\end{tabular}
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\section{Introduction}
+\subsection{Engineering background}
+A heat engine can recover part of the energy in a hot process stream as useful work. This project examines a stationary gas-phase hydrogen cycle in which an internal recuperator transfers heat from the turbine exhaust to the compressed hydrogen before the external heater. This reduces the amount of external heat required to reach the specified turbine inlet temperature.
+
+The project was motivated by the author's earlier lattice-filled cooling-channel work and its associated thermal-hydraulic trade-off. Increasing internal heat transfer can reduce temperature differences or external heating requirements, but increased flow resistance can also impose a power penalty. A system-level cycle model allows these competing effects to be assessed in terms of shaft output rather than heat transfer alone.
+
+\subsection{Objective and research questions}
+The objective is to quantify the response of net shaft power and thermal efficiency to changes in recuperator conductance and cold-side pressure loss in a stationary hydrogen cycle. Three questions guide the study:
+\begin{enumerate}
+\item How much external heater duty can be avoided by increasing the recuperator conductance?
+\item How does cold-side pressure loss affect turbine work, net output and compressor back-work ratio?
+\item Under the tested assumptions, at what pressure loss does the power-producing cycle become a net consumer of shaft work?
+\end{enumerate}
+
+\subsection{Scope and distinction from the original project brief}
+The supplied project brief proposed both a propulsion expander-cycle assessment and a stationary hydrogen waste-heat recovery extension. The present report covers only the approved stationary, ambient-cooled gas-phase alternative. A compressor replaces the liquid-hydrogen pump, and a gas cooler replaces the cryogenic condenser. No oxygen, combustion reaction, propellant pump, rocket performance or cryogenic heat sink is included.
+
+The conductance and pressure-loss ranges are independent sensitivity inputs, not values extracted from validated lattice CFD correlations. The model is not a supercritical-pressure cycle, nor does it quantify the performance of any particular BCC or gyroid lattice. Its purpose is to establish a controlled thermodynamic comparison for subsequent engineering work.
+
+\subsection{Report organisation}
+Sections 2--4 describe the process, inputs, software implementation and calculations. Sections 5--7 discuss results, verification, limitations and future work. Appendices include all cases and original screenshots.
+\clearpage
+\section{Process description and simulation layout}
+\figfile{figure_01_process_flow_diagram.pdf}{Simplified process flow diagram of the recuperated hydrogen loop, redrawn from the Aspen model.}{fig:schematic}{.88}
+\begin{figure}[H]\centering\includegraphics[width=.84\linewidth]{screenshots/01_aspen_flowsheet.jpg}\caption{Actual Aspen Plus V14 main flowsheet (H2SENS.apw), showing the five blocks and six numbered streams.}\label{fig:aspen}\end{figure}
+Figure~\ref{fig:aspen} shows stream 6 returning to COMP, stream 1 entering the recuperator cold side, stream 2 entering HEAT, stream 3 entering TURB, stream 4 entering the hot side of RECUP, and stream 5 entering COOL.
+
+\begin{table}[H]\centering\small
+\caption{Unit operation functions in the Aspen flowsheet.}
+\begin{tabular}{@{}p{.14\linewidth}p{.77\linewidth}@{}}
+\toprule Block & Function\\\midrule
+COMP & Compress the circulating gas from 2 to 4 bar.\\
+RECUP & Transfer heat internally from the turbine exhaust to compressed gas.\\
+HEAT & Supply external thermal energy to reach 500 $^\circ$C.\\
+TURB & Expand the hot gas to 2 bar to produce shaft work.\\
+COOL & Reject remaining heat and return the gas to 35 $^\circ$C.\\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\section{Model inputs and Aspen implementation}
+\subsection{Base operating conditions}
+\begin{table}[H]\centering\small
+\caption{Input values and fixed model specifications.}
+\begin{tabular}{@{}p{.52\linewidth}p{.41\linewidth}@{}}
+\toprule Parameter & Value\\\midrule
+Working fluid & Pure H$_2$ (gas phase)\\
+Thermodynamic property method & PR-BM\\
+Circulating molar flow & 1 kmol/h\\
+Compressor inlet / outlet pressure & 2 / 4 bar\\
+Turbine discharge pressure & 2 bar\\
+Compressor / turbine isentropic efficiency & 0.80 / 0.85\\
+Mechanical efficiency & 1.00 (assumed)\\
+Heater outlet temperature & 500 $^\circ$C\\
+Cooler outlet temperature & 35 $^\circ$C\\
+Recuperator arrangement & Countercurrent\\
+Heat transfer area & 0.05359 m$^2$\\
+Reference overall heat transfer coefficient & 850 W/(m$^2$ K)\\
+Reference conductance & 45.5515 W/K\\
+Reference cold-side pressure loss & 0 bar\\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Model assumptions}
+The cycle is evaluated at steady state with fixed circulation, specified heater and cooler outlet temperatures, and fixed compressor and turbine boundary pressures. Internal heat transfer is represented by the recuperator. The cold-side outlet pressure is the hydraulic variable; other pressure losses are not varied in this study. Changes in kinetic and potential energy are not included in the shaft-work calculations.
+
+The heat source and cooling medium are not modelled as separate streams. Instead, the specified heater and cooler temperatures represent thermal boundary conditions. Consequently, the results do not establish the available waste-heat duty or achievable approach temperatures at a real plant. Auxiliary power, generator and motor losses, equipment cost and heat exchanger geometry are outside the calculation boundary.
+
+\subsection{Property and model fidelity}
+PR-BM is the property method selected in the model. The reported work and heat duty are obtained from Aspen's calculated thermodynamic properties rather than from constant heat-capacity approximations. The results have not been independently benchmarked against another property package or measured state-point data. This is a material limitation when extending the study to equipment design.
+\clearpage
+\subsection{Sensitivity analysis setup}
+The sensitivity object S-1 in Aspen varies the heat transfer coefficient of RECUP and its cold-side outlet pressure. With fixed area, changing $U$ is equivalent to changing $UA$. The native table reports the heat transfer coefficient in cal/(s cm$^2$ K), the pressure in bar, compressor and turbine brake work in kW, and heater duty in cal/s.
+\begin{table}[H]\centering\small
+\caption{Sensitivity variables and derived operating range.}
+\begin{tabular}{@{}p{.35\linewidth}p{.58\linewidth}@{}}
+\toprule Variable & Settings\\\midrule
+Recuperator $U$ & 850, 1020, 1190, 1360, 1530, 1700 W/(m$^2$ K)\\
+Conductance, $UA$ & 45.55, 54.66, 63.77, 72.88, 81.99, 91.10 W/K\\
+Cold-side outlet pressure & 3.00, 3.25, 3.50, 3.75, 4.00 bar\\
+Cold-side pressure loss & 1.00, 0.75, 0.50, 0.25, 0.00 bar\\
+Grid size & 6 conductance levels $\times$ 5 pressure levels = 30 cases\\
+Reference & Separate row 31; same nominal inputs as row 5\\
+\bottomrule
+\end{tabular}
+\end{table}
+\shot{02_convergence_status.jpg}{Aspen S-1 status screen after rerunning the sensitivity model. Both block calculations and property calculations are reported as completed normally.}{fig:status}
+The converged numerical results are transcribed to a CSV and unit conversions are applied consistently. Figure~\ref{fig:status} documents normal completion; the row-level status results appear in Appendix~\ref{app:screens}. Normal convergence establishes that the numerical solver completed the specified runs. It is not, by itself, proof that the assumptions describe a real plant.
+\clearpage
+\section{Thermodynamic calculations}
+\subsection{Thermal conductance and hydraulic loss}
+For a fixed area, the recuperator conductance is
+\begin{equation}
+UA = U \cdot A, \qquad A=0.05359\,\mathrm{m^2}.
+\end{equation}
+At the grid endpoints, $UA=850\times 0.05359=45.5515\,\mathrm{W/K}$\\
+and $UA=1700\times 0.05359=91.103\,\mathrm{W/K}$.\\
+The Aspen unit conversion is $1\,\mathrm{cal/(s\,cm^2\,K)}=41840\,\mathrm{W/(m^2\,K)}$.\\
+Thus, $0.0406038$ in the native unit corresponds to about 1700 W/(m$^2$ K).
+
+The pressure loss is defined as a positive magnitude,
+\begin{equation}
+\Delta p_c=p_1-p_2=4-p_{\mathrm{out,c}}.
+\end{equation}
+With a heater pressure not independently reduced, the turbine pressure ratio is represented as $(4-\Delta p_c)/2$. It decreases from 2.0 at zero cold-side pressure loss to 1.5 at 1 bar loss.
+
+\subsection{Shaft work, heat input and efficiency}
+The Aspen table reports turbine brake work with a negative sign for produced power. Define $\dot W_T$ as the positive output magnitude and $\dot W_C$ as the positive compressor consumption. Using the fixed-flow turbine and compressor results,
+\begin{align}
+\dot W_{net} &= \dot W_T-\dot W_C,\\
+\dot Q_H &=0.004184\,Q_{H,\mathrm{cal/s}},\\
+\eta_{net} &=100\frac{\dot W_{net}}{\dot Q_H},\\
+\mathrm{BWR} &=\frac{\dot W_C}{\dot W_T}.
+\end{align}
+The back-work ratio is a measure of how much turbine work is required to drive the compressor. A ratio above unity means that the compressor consumes more shaft work than the turbine produces. Negative net thermal efficiency in this report indicates a net shaft-work demand under the specified thermal conditions; it is not a productive heat-engine operating point.
+
+\subsection{Whole-cycle energy balance}
+For the stated steady-state system boundary and neglecting unmodelled losses, the recuperator transfer is internal and cancels in the cycle balance:
+\begin{equation}
+\dot Q_H-\dot Q_C=\dot W_{net}.
+\end{equation}
+Therefore $\dot Q_C$ can be inferred from the reported heat input and net output. These inferred cooler duties are not independent Aspen cooler-duty measurements, so their agreement with this identity does not constitute a separate energy-balance validation.
+\clearpage
+\subsection{Worked example: reference operating point}
+The separate reference row (31) uses $U=850$ W/(m$^2$ K) and zero cold-side pressure loss. The Aspen result gives $\dot W_T=0.956105$ kW, $\dot W_C=0.682957$ kW and $Q_H=305.924$ cal/s.
+\begin{align}
+\dot W_{net}&=0.956105-0.682957=0.273148\kW,\\
+\dot Q_H&=305.924(0.004184)=1.279986\kW,\\
+\eta_{net}&=100\frac{0.273148}{1.279986}=21.34\%,\\
+\mathrm{BWR}&=\frac{0.682957}{0.956105}=0.714312,\\
+\dot Q_C&\simeq 1.279986-0.273148=1.006838\kW.
+\end{align}
+
+\subsection{Worked example: highest-efficiency grid point}
+Case 30 has $U=1700$ W/(m$^2$ K) and zero pressure loss. Turbine and compressor work are unchanged because the boundary pressures, inlet temperatures and flow are fixed. The external heater duty falls to 270.279 cal/s.
+\begin{align}
+\dot W_{net}&=0.956105-0.682957=0.273148\kW,\\
+\dot Q_H&=270.279(0.004184)=1.130847\kW,\\
+\eta_{net}&=100\frac{0.273148}{1.130847}=24.1543\%,\\
+\mathrm{BWR}&=0.714312,\\
+\dot Q_C&\simeq1.130847-0.273148=0.857699\kW.
+\end{align}
+The heater duty decreases by $1.279986-1.130847=0.149139$ kW, or 11.65\% relative to the reference. The increase in efficiency is 2.8143 percentage points, approximately 13.19\% relative to the reference:
+\begin{equation}
+\frac{24.1543-21.34}{21.34}\times100=13.19\%.
+\end{equation}
+
+The distinction between absolute efficiency change and relative change is important. The conductance improvement decreases the required heat input at the same net power; it does not increase the maximum shaft output under these fixed boundary conditions.
+\clearpage
+\section{Results and discussion}
+\subsection{Efficiency trade-off across the sensitivity grid}
+\figfile{figure_02_efficiency_vs_pressure_loss.pdf}{Net thermal efficiency against cold-side recuperator pressure loss, for the six conductance levels. Curves are reconstructed from the Aspen numerical table.}{fig:eta}{1}
+\begin{table}[H]\centering\small
+\caption{Net thermal efficiency (\%) at every conductance and pressure-loss combination.}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$UA$ (W/K) & \multicolumn{5}{c}{$\Delta p_c$ (bar)}\\
+\cmidrule(lr){2-6}
+& 0 & 0.25 & 0.50 & 0.75 & 1.00\\\midrule
+45.55 & 21.34 & 15.84 & 9.08 & 0.58 & -10.50\\
+54.66 & 22.16 & 16.50 & 9.51 & 0.61 & -11.15\\
+63.77 & 22.81 & 17.04 & 9.86 & 0.63 & -11.68\\
+72.88 & 23.34 & 17.48 & 10.14 & 0.65 & -12.13\\
+81.99 & 23.78 & 17.85 & 10.38 & 0.67 & -12.51\\
+91.10 & \textbf{24.15} & 18.16 & 10.58 & 0.69 & -12.84\\
+\bottomrule
+\end{tabular}
+\end{table}
+At zero loss the six curves separate according to recuperator conductance: higher conductance reduces external heat demand and improves efficiency. The curves converge near 0.75 bar because the shaft-work numerator is close to zero. At 1 bar, shaft output is negative at all conductances. A lower heater duty then makes the negative efficiency ratio more negative, not because the turbine produces less work at higher conductance, but because the same negative net power is divided by a smaller positive heat input.
+
+The highest efficiency within the tested grid occurs at its boundary, 91.103 W/K and zero loss. This result is an idealized benchmark, not an established optimum for a physical heat exchanger.
+\clearpage
+\subsection{Net shaft power, pressure loss and back-work ratio}
+\figfile{02_net_power_vs_pressure_loss.png}{Net shaft power from all six conductance levels; the curves coincide. The break-even marker is interpolated, not a directly solved case.}{fig:power}{.85}
+\begin{table}[H]\centering\small
+\caption{Shaft results at each cold-side pressure loss. The compressor demand is fixed at 0.682957 kW.}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+$\Delta p_c$ (bar) & $p_2$ (bar) & $\dot W_T$ (kW) & $\dot W_{net}$ (kW) & BWR\\\midrule
+0.00 & 4.00 & 0.956105 & 0.273148 & 0.7143\\
+0.25 & 3.75 & 0.874764 & 0.191807 & 0.7807\\
+0.50 & 3.50 & 0.786155 & 0.103198 & 0.8687\\
+0.75 & 3.25 & 0.689034 & 0.006077 & 0.9912\\
+1.00 & 3.00 & 0.581811 & -0.101146 & 1.1738\\
+\bottomrule\end{tabular}
+\end{table}
+Increasing pressure loss reduces turbine inlet pressure and expansion ratio. The compressor still supplies the same 4 bar discharge, so the loss directly reduces net output. At 0.50 bar loss, net power has already decreased by approximately 62.2\% from its zero-loss value. At 0.75 bar, the compressor absorbs about 99.1\% of turbine output. At 1 bar, the cycle requires external shaft power to operate.
+
+Using the two sampled cases on either side of zero, the estimated break-even point is
+\[
+\Delta p_{c,0}\simeq 0.75+
+\frac{0.00607722}{0.00607722+0.101146}(1-0.75)
+=0.764\,\mathrm{bar}.
+\]
+This estimate is useful for screening; a finer sensitivity sweep is necessary to locate the actual crossing.
+\clearpage
+\subsection{Reference and best tested case}
+\figfile{03_reference_vs_best_case.png}{Comparison of the reference run and highest-efficiency grid point, both at zero cold-side pressure loss.}{fig:comparison}{.84}
+\begin{table}[H]\centering\small
+\caption{Reference and best tested operating points, using reported Aspen values.}
+\begin{tabular}{@{}p{.45\linewidth}rr@{}}\toprule
+Quantity & Reference (31) & Best (30)\\\midrule
+$U$ (W/(m$^2$ K)) & 850 & 1700\\
+$UA$ (W/K) & 45.5515 & 91.1030\\
+$\Delta p_c$ (bar) & 0 & 0\\
+Turbine output (kW) & 0.956105 & 0.956105\\
+Compressor demand (kW) & 0.682957 & 0.682957\\
+External heat input (kW) & 1.279986 & 1.130847\\
+Net shaft power (kW) & 0.273148 & 0.273148\\
+Back-work ratio & 0.714312 & 0.714312\\
+Thermal efficiency (\%) & 21.3400 & 24.1543\\
+\bottomrule\end{tabular}
+\end{table}
+The principal benefit of the higher conductance is lower external heat input rather than increased power. The reference case is deliberately retained as a separate run. Its nominal settings match row 5, with a small numerical difference in reported heater duty (305.924 compared with 305.927 cal/s). This is disclosed rather than treating the two as independent design points.
+\clearpage
+\subsection{Direct evidence of the best tested case}
+\shot{08_cases_25-31_best_case.jpg}{Original Aspen S-1 results screen showing cases 25--31. Case 30 reports 0.273148 kW net shaft power and 24.1543\% thermal efficiency; case 31 shows the separate reference run.}{fig:aspenbest}
+Figure~\ref{fig:aspenbest} shows the native output values and the original sign convention: WC is compressor demand, QH is heat duty in cal/s, and WT is signed turbine brake power. The net-work column is $-WT-WC$. The final expression column converts the heat-input unit and reports the calculated efficiency percentage. All displayed cases have OK status.
+
+\subsection{Interpretation for compact heat exchangers}
+The independent parameter sweep identifies sensitivity to both thermal and hydraulic performance. For example, the high-conductance result at 0.25 bar pressure loss has 18.16\% efficiency, below the 21.34\% zero-loss reference. Even with doubled conductance, an added pressure penalty can therefore outweigh the thermal benefit under this model boundary.
+
+A design comparison needs paired conductance and pressure-loss predictions for the same exchanger geometry, flow rate and thermal conditions. A larger area or more intensive internal surface may increase conductance, but its hydraulic cost must also be assessed. The present data do not establish that any particular lattice geometry can achieve the assumed combinations of $UA$ and $\Delta p_c$.
+
+The results should therefore be used as a decision surface for future component-to-system integration rather than as evidence of a manufactured exchanger's performance.
+\clearpage
+\section{Verification, limitations and future work}
+\subsection{Numerical checks and reproducibility}
+The sensitivity status screen reports normal block and property calculations. The 30 distinct grid combinations and separate reference row all returned OK. The original screenshots are included in Appendix~\ref{app:screens}, and the complete 31-row dataset is retained in the accompanying CSV.
+
+The numerical table was checked by recomputing the derived values across all 31 rows using the displayed turbine work, compressor work, heater duty, coefficient and pressure. Table~\ref{tab:checks} gives maximum absolute differences from the stored results. These differences are consistent with the precision of the displayed and transcribed figures.
+\begin{table}[H]\centering\small
+\caption{Maximum absolute residuals from arithmetic consistency checks.}\label{tab:checks}
+\begin{tabular}{@{}lr@{}}\toprule
+Derived quantity & Maximum residual\\\midrule
+Net shaft power & $2.2\times10^{-7}$ kW\\
+Heat input conversion & $4.64\times10^{-7}$ kW\\
+Net thermal efficiency & $1.19\times10^{-4}$ percentage points\\
+Back-work ratio & $4.06\times10^{-7}$\\
+Recuperator conductance & 0 W/K\\
+Cold-side pressure loss & 0 bar\\
+\bottomrule\end{tabular}
+\end{table}
+The plotted results were reconstructed from these checked numerical values because the native 3D plot displayed unsuitable axis scaling. The unmodified Aspen screenshots provide evidence of the model and numerical table; the reconstructed plots are explicitly identified as such.
+
+\subsection{Limitations}
+\begin{itemize}
+\item The fixed flow and temperature boundary conditions are illustrative, rather than a process design based on a measured heat-source stream.
+\item Pumping and auxiliary loads outside the model, electrical conversion, cooling-system demands, heat leaks and equipment economics have not been evaluated.
+\item The zero-pressure-loss point is an idealized benchmark; real exchanger thermal and hydraulic properties are coupled.
+\item No CFD-to-Aspen correlation transfer, real lattice geometry validation, material analysis or experimental work is included.
+\item Normal Aspen convergence and arithmetic checks do not establish independent thermodynamic validation. The native model files remain in the LUT virtual desktop Documents folder and must be obtained separately for an independent Aspen rerun.
+\end{itemize}
+\clearpage
+\subsection{Future Work}
+\begin{enumerate}
+\item Independently verify the Aspen Plus model, thermodynamic properties, and complete mass and energy balances.
+\item Validate recuperator heat transfer and pressure-loss predictions against simulations or measurements, and refine the operating region near the net-power crossing.
+\item Integrate a realistic industrial waste-heat source and cooling medium, accounting for temperature approaches, pressure losses and auxiliary loads.
+\item Assess equipment feasibility, safety, electrical conversion and economics, and pursue experimental validation before proposing industrial implementation.
+\end{enumerate}
+\section{Conclusion}
+The stationary hydrogen waste-heat recovery cycle was modelled in Aspen Plus V14 using pure gaseous hydrogen as a circulating working fluid. All 30 grid combinations and the separate reference run completed normally.
+
+At zero loss, doubling recuperator conductance from 45.5515 to 91.103 W/K lowers the calculated external heater duty by 11.65\% and raises net thermal efficiency from 21.34\% to 24.15\%. The corresponding net shaft power remains 0.273148 kW. Increasing pressure loss reduces turbine work without reducing the fixed compressor demand. The model predicts positive net work at 0.75 bar but negative net work at 1 bar, with an interpolated crossing of approximately 0.76 bar.
+
+The central conclusion is that conductance and pressure loss must be considered together. For these fixed cycle assumptions, a higher-conductance exchanger does not necessarily give higher system performance if it also creates a substantial hydraulic penalty. The results establish a useful numerical screening method and reviewable evidence package, not an industrially validated design or proof of a specific heat exchanger geometry.
+
+\section*{Data sources}
+\addcontentsline{toc}{section}{Data sources}
+\begingroup\small\setlength{\parskip}{1pt}
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\item Rahman, M. S. Supplied project brief, \emph{System-Level Hydrogen Expander Cycle \& Lattice Heat-Exchanger Analysis (Aspen Plus)}, Section 5. Original project scope and motivation.
+\item Aspen Plus V14, H2WHR.apw and H2SENS.apw, S-1 sensitivity results; simulation evidence captured December 23, 2026.
+\item Accompanying \texttt{h2\_whr\_sensitivity.csv}: transcribed simulation data and derived metrics for all 31 runs. Figures and numerical checks are based on this dataset.
+\end{enumerate}\endgroup
+\clearpage
+\appendix
+\section{Complete sensitivity data}\label{app:data}
+The following table presents all cases in the original Aspen order. $U$ is in W/(m$^2$ K), $\Delta p_c$ in bar, work and heat input in kW, thermal efficiency in percent and BWR is dimensionless. All cases returned OK. The accompanying CSV retains additional precision and all independent and derived columns.
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.16}
+\caption{All 30 sensitivity cases and separate reference run (31).}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule Case & $U$ & $\Delta p_c$ & $\dot W_C$ & $\dot W_T$ & $\dot Q_H$ & $\dot W_{net}$ & $\eta_{net}$ & BWR\\\midrule
+1 & 850 & 1.00 & 0.682957 & 0.581811 & 0.962881 & -0.101146 & -10.5046 & 1.1738 \\
+2 & 850 & 0.75 & 0.682957 & 0.689034 & 1.053740 & 0.006077 & 0.5767 & 0.9912 \\
+3 & 850 & 0.50 & 0.682957 & 0.786155 & 1.136010 & 0.103198 & 9.0842 & 0.8687 \\
+4 & 850 & 0.25 & 0.682957 & 0.874764 & 1.211080 & 0.191807 & 15.8377 & 0.7807 \\
+5 & 850 & 0.00 & 0.682957 & 0.956105 & 1.279999 & 0.273148 & 21.3397 & 0.7143 \\
+6 & 1020 & 1.00 & 0.682957 & 0.581811 & 0.907514 & -0.101146 & -11.1454 & 1.1738 \\
+7 & 1020 & 0.75 & 0.682957 & 0.689034 & 1.000691 & 0.006077 & 0.6073 & 0.9912 \\
+8 & 1020 & 0.50 & 0.682957 & 0.786155 & 1.085104 & 0.103198 & 9.5104 & 0.8687 \\
+9 & 1020 & 0.25 & 0.682957 & 0.874764 & 1.162131 & 0.191807 & 16.5048 & 0.7807 \\
+10 & 1020 & 0.00 & 0.682957 & 0.956105 & 1.232845 & 0.273148 & 22.1560 & 0.7143 \\
+11 & 1190 & 1.00 & 0.682957 & 0.581811 & 0.866159 & -0.101146 & -11.6775 & 1.1738 \\
+12 & 1190 & 0.75 & 0.682957 & 0.689034 & 0.961111 & 0.006077 & 0.6323 & 0.9912 \\
+13 & 1190 & 0.50 & 0.682957 & 0.786155 & 1.047121 & 0.103198 & 9.8554 & 0.8687 \\
+14 & 1190 & 0.25 & 0.682957 & 0.874764 & 1.125605 & 0.191807 & 17.0404 & 0.7807 \\
+15 & 1190 & 0.00 & 0.682957 & 0.956105 & 1.197649 & 0.273148 & 22.8070 & 0.7143 \\
+16 & 1360 & 1.00 & 0.682957 & 0.581811 & 0.834147 & -0.101146 & -12.1257 & 1.1738 \\
+17 & 1360 & 0.75 & 0.682957 & 0.689034 & 0.930459 & 0.006077 & 0.6531 & 0.9912 \\
+18 & 1360 & 0.50 & 0.682957 & 0.786155 & 1.017695 & 0.103198 & 10.1403 & 0.8687 \\
+19 & 1360 & 0.25 & 0.682957 & 0.874764 & 1.097300 & 0.191807 & 17.4799 & 0.7807 \\
+20 & 1360 & 0.00 & 0.682957 & 0.956105 & 1.170378 & 0.273148 & 23.3384 & 0.7143 \\
+21 & 1530 & 1.00 & 0.682957 & 0.581811 & 0.808550 & -0.101146 & -12.5096 & 1.1738 \\
+22 & 1530 & 0.75 & 0.682957 & 0.689034 & 0.905957 & 0.006077 & 0.6708 & 0.9912 \\
+23 & 1530 & 0.50 & 0.682957 & 0.786155 & 0.994194 & 0.103198 & 10.3801 & 0.8687 \\
+24 & 1530 & 0.25 & 0.682957 & 0.874764 & 1.074702 & 0.191807 & 17.8475 & 0.7807 \\
+25 & 1530 & 0.00 & 0.682957 & 0.956105 & 1.148613 & 0.273148 & 23.7808 & 0.7143 \\
+26 & 1700 & 1.00 & 0.682957 & 0.581811 & 0.787680 & -0.101146 & -12.8411 & 1.1738 \\
+27 & 1700 & 0.75 & 0.682957 & 0.689034 & 0.885987 & 0.006077 & 0.6859 & 0.9912 \\
+28 & 1700 & 0.50 & 0.682957 & 0.786155 & 0.975023 & 0.103198 & 10.5841 & 0.8687 \\
+29 & 1700 & 0.25 & 0.682957 & 0.874764 & 1.056263 & 0.191807 & 18.1590 & 0.7807 \\
+30 & 1700 & 0.00 & 0.682957 & 0.956105 & 1.130847 & 0.273148 & 24.1543 & 0.7143 \\
+31 & 850 & 0.00 & 0.682957 & 0.956105 & 1.279986 & 0.273148 & 21.3400 & 0.7143 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\section{Original Aspen Plus result screenshots}\label{app:screens}
+The original software screenshots show consecutive overlapping table views. Together with Figure~\ref{fig:aspenbest}, they cover all 31 result rows. The images retain the original table units and signs.
+\shot{03_cases_01-07.jpg}{Aspen S-1 results: cases 1--7.}{fig:s1}
+\shot{04_cases_06-12.jpg}{Aspen S-1 results: cases 6--12.}{fig:s2}
+\clearpage
+\shot{05_cases_10-16.jpg}{Aspen S-1 results: cases 10--16.}{fig:s3}
+\shot{06_cases_15-21.jpg}{Aspen S-1 results: cases 15--21.}{fig:s4}
+\clearpage
+\shot{07_cases_21-27.jpg}{Aspen S-1 results: cases 21--27.}{fig:s5}
+\shot{08_cases_25-31_best_case.jpg}{Aspen S-1 results: cases 25--31, including highest-efficiency grid case and reference. Repeated from Figure~\ref{fig:aspenbest} to complete the ordered record.}{fig:s6}
+\end{document}
