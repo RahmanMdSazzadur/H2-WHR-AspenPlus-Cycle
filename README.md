@@ -173,7 +173,7 @@ For the Aspen reconstruction settings, complete input grid, output definitions a
 - Hydrogen is a working fluid, not a fuel. No combustion or hydrogen consumption is modeled.
 - The reported shaft power excludes auxiliary and electrical conversion losses.
 - The idealized conductance and pressure-loss settings are independent; actual exchanger geometry requires coupled thermal/hydraulic validation.
-- The original native `H2WHR.apw` and `H2SENS.apw` were exported from LUT's virtual desktop and uploaded to `models/` on December 26, 2026. They enable an independent rerun with Aspen Plus V14; no independent rerun or experimental validation has been claimed. The dated PDF and matching LaTeX source document the original report state, prior to model upload.
+- The original native `H2WHR.apw` and `H2SENS.apw` were exported from LUT's virtual desktop and uploaded to `models/` on December 26, 2026. They enable an independent rerun with Aspen Plus V14; the same-workflow Aspen rerun is documented separately; no external independent rerun or experimental validation is claimed. The December 26 report revision and matching LaTeX source now identify the uploaded native models.
 
 ## Repository Structure
 
@@ -204,7 +204,8 @@ H2-WHR-AspenPlus-Cycle/
 
 **Md Sazzadur Rahman** — LUT University, Energy Technology
 
-
 ## License and reuse
 
 Original Python scripts: MIT. Original documentation, datasets and author-created figures: CC BY 4.0. Native Aspen model files, AspenTech software screenshots and third-party material are excluded. See [LICENSE.md](LICENSE.md) for precise scope, attribution and terms.
+
+**December 26 same-workflow Aspen rerun:** See [rerun verification](docs/RERUN_VERIFICATION.md) for normal reference and sensitivity calculations, six-stream mass and energy-flow checks, direct cooler duty, nonzero energy-balance residual, and new software screenshots. This does not constitute external independent or experimental validation.
