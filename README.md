@@ -203,3 +203,8 @@ H2-WHR-AspenPlus-Cycle/
 ## Author
 
 **Md Sazzadur Rahman** — LUT University, Energy Technology
+
+
+## License and reuse
+
+Original Python scripts: MIT. Original documentation, datasets and author-created figures: CC BY 4.0. Native Aspen model files, AspenTech software screenshots and third-party material are excluded. See [LICENSE.md](LICENSE.md) for precise scope, attribution and terms.
