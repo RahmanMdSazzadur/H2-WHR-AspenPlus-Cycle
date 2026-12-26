@@ -4,8 +4,8 @@
 **Author:** Md Sazzadur Rahman  
 **Institution:** LUT University — Energy Technology  
 **Date:** December 23, 2026  
-**Original PDF (with all original Aspen Plus V14 screenshots in Appendix B):** [../H2_WHR_Full_Report_All_Color.pdf](../H2_WHR_Full_Report_All_Color.pdf)  
-**Dataset:** [../data/h2_whr_sensitivity.csv](../data/h2_whr_sensitivity.csv)
+**Corrected PDF (with original Aspen Plus V14 screenshots in Appendix B):** [../H2_WHR_Full_Report_All_Color.pdf](../H2_WHR_Full_Report_All_Color.pdf)  
+**Dataset:** [Full precision CSV](../data/h2_whr_sensitivity_full.csv) · [Compact CSV](../data/h2_whr_sensitivity.csv) · [Data dictionary](../data/README.md)
 
 ---
 
@@ -45,6 +45,11 @@ The conductance and pressure-loss ranges are independent sensitivity inputs — 
 ---
 
 ## 2. Process Description & Simulation Layout
+
+![Process flow diagram](../figures/figure_01_process_flow_diagram.png)
+
+![Original Aspen Plus flowsheet capture](../screenshots/01_aspen_flowsheet.jpg)
+
 
 The Aspen Plus V14 flowsheet (`H2SENS.apw`) contains five unit-operation blocks and six numbered streams:
 
@@ -139,13 +144,23 @@ Aspen reports turbine brake work as negative for produced power; defining `Ẇ_T
 ## 5. Results & Discussion
 
 ### 5.1 Efficiency Trade-Off
+
+![Efficiency trade-off across the sensitivity grid](../figures/01_efficiency_tradeoff.png)
+
 At zero loss, higher conductance reduces external heat demand and separates the six curves (`21.34%` to `24.15%`). Near `0.75 bar`, all curves converge because net shaft power approaches zero. At `1.00 bar`, net power is negative at all conductances — lower heater duty then makes the negative efficiency ratio numerically *more* negative because the same negative power is divided by a smaller positive heat input.
 
 ### 5.2 Pressure Loss & Break-Even Crossing
+
+![Net shaft power vs. cold-side pressure loss](../figures/02_net_power_vs_pressure_loss.png)
+
 - At `Δp_c = 0.50 bar`, net power has already fallen by **`~62.2%`** from the zero-loss value.
 - At `Δp_c = 0.75 bar`, the compressor absorbs **`~99.1%`** of turbine output (`BWR = 0.9912`).
 - At `Δp_c = 1.00 bar`, the cycle requires external shaft power (`BWR = 1.1738`).
 - Interpolated zero-power crossing: **`Δp_c,0 ≈ 0.764 bar`**.
+
+### Reference vs. best tested case
+
+![Reference and best case efficiencies](../figures/03_reference_vs_best_case.png)
 
 ### 5.3 Disclosure: Row 31 vs. Row 5
 Reference row `31` is intentionally retained separately from grid row `5`. Nominal inputs match, with a minor numerical difference in reported heater duty (`305.924` vs. `305.927 cal/s`), transparently disclosed rather than treated as independent design points.
@@ -191,7 +206,7 @@ Doubling recuperator conductance from `45.5515` to `91.103 W/K` at zero loss red
 
 ## Appendix A — Complete 31-Run Sensitivity Dataset
 
-See full machine-readable CSV: [`../data/h2_whr_sensitivity.csv`](../data/h2_whr_sensitivity.csv)
+See the [full-precision dataset](../data/h2_whr_sensitivity_full.csv) for the original reported heat duty in cal/s and more precise back-work ratios, or the [compact CSV](../data/h2_whr_sensitivity.csv).
 
 | Case | `U` | `Δp_c` | `Ẇ_C` (kW) | `Ẇ_T` (kW) | `Q̇_H` (kW) | `Ẇ_net` (kW) | `η_net` (%) | `BWR` |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -226,3 +241,9 @@ See full machine-readable CSV: [`../data/h2_whr_sensitivity.csv`](../data/h2_whr
 | 29 | 1700 | 0.25 | 0.682957 | 0.874764 | 1.056263 | 0.191807 | 18.1590 | 0.7807 |
 | 30 | 1700 | 0.00 | 0.682957 | 0.956105 | 1.130847 | 0.273148 | 24.1543 | 0.7143 |
 | 31 | 850 | 0.00 | 0.682957 | 0.956105 | 1.279986 | 0.273148 | 21.3400 | 0.7143 |
+
+---
+
+## Appendix B — Aspen Plus evidence and reproducibility
+
+All eight original software captures are separately available in the [screenshot index](../screenshots/README.md), including the flowsheet, convergence status and sensitivity results. The [reproduction guide](REPRODUCIBILITY.md) explains the Aspen settings and post-processing scripts. The source files and figures permit rebuilding the report; native Aspen models are not bundled, as explained in [model availability](../models/README.md).
