@@ -188,7 +188,7 @@ Even with doubled conductance (`91.10 W/K`), adding `0.25 bar` cold-side pressur
 - External pumping, auxiliary loads, electrical conversion, cooling-system demand, heat leaks, and economics are not evaluated.
 - Zero pressure loss is an idealized benchmark; real thermal and hydraulic exchanger characteristics are coupled.
 - No CFD-to-Aspen correlation transfer, lattice validation, material analysis, or experimental testing is included.
-- The original native `.apw` models were exported from the LUT virtual desktop and are now included in [models/](../models/README.md). Independent rerun and validation have not yet been performed.
+- The original native `.apw` models were exported from the LUT virtual desktop and are now included in [models/](../models/README.md). A same-workflow rerun was completed on December 26; external independent rerun and experimental validation remain outstanding.
 
 ### 6.3 Future Work
 1. Independently verify the Aspen Plus model, property package, and full mass/energy balances.
@@ -246,4 +246,6 @@ See the [full-precision dataset](../data/h2_whr_sensitivity_full.csv) for the or
 
 ## Appendix B — Aspen Plus evidence and reproducibility
 
-All eight original software captures are separately available in the [screenshot index](../screenshots/README.md), including the flowsheet, convergence status and sensitivity results. The [reproduction guide](REPRODUCIBILITY.md) explains the Aspen settings and post-processing scripts. The source files and figures permit rebuilding the report; the original native Aspen models are now available in [models/](../models/README.md). The dated PDF and matching LaTeX source reflect the report state before the native model upload.
+All eight original software captures are separately available in the [screenshot index](../screenshots/README.md), including the flowsheet, convergence status and sensitivity results. The [reproduction guide](REPRODUCIBILITY.md) explains the Aspen settings and post-processing scripts. The source files and figures permit rebuilding the report; the original native Aspen models are now available in [models/](../models/README.md). The December 26 report revision and matching LaTeX source now identify the uploaded native models.
+
+**December 26 same-workflow Aspen rerun:** See [rerun verification](RERUN_VERIFICATION.md) for normal reference and sensitivity calculations, six-stream mass and energy-flow checks, direct cooler duty, nonzero energy-balance residual, and new software screenshots. This does not constitute external independent or experimental validation.
