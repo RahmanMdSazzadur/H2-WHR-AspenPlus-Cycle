@@ -1,0 +1,25 @@
+# Ansys solver scratch and large binary databases
+*.rst
+*.rth
+*.db
+*.esav
+*.full
+*.osav
+*.mntr
+*.page
+*.err
+*.log
+*.lock
+*.~*.lock
+*.dmp
+*.emat
+*.ldhi
+*.pcs
+*.stat
+
+# OS / editor clutter
+Thumbs.db
+Desktop.ini
+.DS_Store
+__pycache__/
+*.pyc
