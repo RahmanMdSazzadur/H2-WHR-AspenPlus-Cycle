@@ -11,4 +11,6 @@ These are the original project files, not recreated or placeholder binaries. Ope
 
 The [reproduction guide](../docs/REPRODUCIBILITY.md), [full-precision dataset](../data/h2_whr_sensitivity_full.csv), [technical documentation](../docs/TECHNICAL_REPORT.md), and [original Aspen screenshots](../screenshots/README.md) provide the reported inputs, results and evidence.
 
-The files' names and approximate sizes were checked after upload. The model was not independently rerun after export; availability of the native files is not itself independent or experimental validation. The dated PDF and matching LaTeX source reflect the report state before these native files were uploaded.
+The files' names and approximate sizes were checked after upload. Local copies were rerun in Aspen Plus V14 on December 26; this is same-workflow verification, not external independent or experimental validation. The December 26 report revision and matching LaTeX source now identify the uploaded native models.
+
+**December 26 same-workflow Aspen rerun:** See [rerun verification](../docs/RERUN_VERIFICATION.md) for normal reference and sensitivity calculations, six-stream mass and energy-flow checks, direct cooler duty, nonzero energy-balance residual, and new software screenshots. This does not constitute external independent or experimental validation.
