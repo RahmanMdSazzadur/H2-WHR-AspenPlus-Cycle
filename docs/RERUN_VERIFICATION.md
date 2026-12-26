@@ -35,8 +35,8 @@ The rerun net shaft-power difference is +0.000024 kW. The calculated cooler duty
 
 The whole-cycle residual using the actual reported block duties and shaft powers is `1.2799902 − 1.007000936 − 0.273172 = −0.000182736 kW`, or **0.0143% of heater duty**. The residual is small but nonzero; its precise origin has not been determined. It is not presented as exact closure. Stream enthalpy differences imply compressor and turbine powers of 0.682502 kW and 0.955488 kW respectively; they differ slightly from Aspen's reported shaft powers. Further work should reconcile those differences with the rigorous block energy balances and property-model settings.
 
-- [Aspen shaft work and isentropic/mechanical efficiencies](../screenshots/reference_rerun/01_shaft_work.jpg)
-- [Aspen directly calculated heater and cooler duties](../screenshots/reference_rerun/02_heat_duties.jpg)
+- [Aspen shaft work and isentropic/mechanical efficiencies](../screenshots/01_shaft_work.jpg)
+- [Aspen directly calculated heater and cooler duties](../screenshots/02_heat_duties.jpg)
 
 The original sensitivity dataset and published report retain the 23 December simulation results. This rerun is a separate verification record; it does not overwrite the original data.
 
@@ -51,8 +51,8 @@ The original sensitivity project `H2SENS.apw` was reopened from LUT Documents us
 | 30 — zero loss, 1700 W/(m² K) | 270.279 | 0.273148 | 24.1543 |
 | 31 — separate reference | 305.924 | 0.273148 | 21.34 |
 
-- [S-1 block/property calculation status](../screenshots/reference_rerun/03_sensitivity_normal_status.jpg)
-- [S-1 cases 1–16](../screenshots/reference_rerun/04_sensitivity_cases_01-16.jpg)
-- [S-1 cases 16–31](../screenshots/reference_rerun/05_sensitivity_cases_16-31.jpg)
+- [S-1 block/property calculation status](../screenshots/03_sensitivity_normal_status.jpg)
+- [S-1 cases 1–16](../screenshots/04_sensitivity_cases_01-16.jpg)
+- [S-1 cases 16–31](../screenshots/05_sensitivity_cases_16-31.jpg)
 
 These screenshots support endpoint reproduction and all-case status verification. A fresh machine-readable 31-row export was not obtained; the archived full-precision CSV remains the dataset used for the numerical plots. Plant-scale and external independent validation remain outstanding.
